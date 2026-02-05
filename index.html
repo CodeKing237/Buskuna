@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise!</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec; 
+            font-family: 'Arial', sans-serif;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 10;
+            max-width: 450px;
+            width: 90%;
+        }
+        
+        h1 {
+            font-size: 1.8em;
+            color: #d32f2f;
+            line-height: 1.4;
+        }
+        
+        .buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 100px;
+        }
+        
+        .yes-button {
+            font-size: 1.2em;
+            padding: 10px 25px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .no-button {
+            font-size: 1.2em;
+            padding: 10px 25px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .heart {
+            position: absolute;
+            top: -10vh;
+            color: #ff4d6d;
+            opacity: 0.5;
+            animation: fall 5s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        #gift-img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-container"></div>
+    <div class="container">
+        <div id="main-content">
+            <h1 id="question">ბუსკუნა, გინდა საჩუქარი?</h1>
+            <div class="buttons">
+                <button class="yes-button" id="yesBtn" onclick="handleFirstYes()">Yes</button>
+                <button class="no-button" id="noBtn" onclick="handleNoClick()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let step = 1;
+        const messages = ["დარწმუნებული ხარ?", "მართლა?", "კარგად დაფიქრდი", "არა?", "აჰაჰა, მაინც არა?"];
+        let msgIdx = 0;
+
+        // Makes the No button change text and the Yes button grow
+        function handleNoClick() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            noBtn.textContent = messages[msgIdx];
+            msgIdx = (msgIdx + 1) % messages.length;
+            
+            const currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            yesBtn.style.fontSize = (currentSize * 1.3) + "px";
+        }
+
+        // First Yes: Asks "დაიმსახურე?"
+        function handleFirstYes() {
+            document.getElementById('question').textContent = "დაიმსახურე?";
+            const buttonsDiv = document.querySelector('.buttons');
+            buttonsDiv.innerHTML = `
+                <button class="yes-button" onclick="handleSecondYes()">Yes</button>
+                <button class="no-button" onclick="handleNoClickFinal()">No</button>
+            `;
+        }
+
+        // Logic if they click No on "Did you deserve it?"
+        function handleNoClickFinal() {
+            alert("თავმდაბლობა კარგია, მაგრამ მაინც მიიღებ!");
+            handleSecondYes();
+        }
+
+        // Second Yes: Final Reveal
+        function handleSecondYes() {
+            const content = document.getElementById('main-content');
+            
+            // Show the witty phrase first
+            content.innerHTML = `
+                <h1 style="color: #e91e63;">ისე შენ რა გითხარი...</h1>
+                <h2 style="color: #d32f2f;">აი, შენი საჩუქარი! 🐮</h2>
+                <img src="cow.jpg" id="gift-img" style="display: block; margin: 20px auto; max-width: 250px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+            `;
+
+            triggerConfetti();
+        }
+
+        function triggerConfetti() {
+            const end = Date.now() + (3 * 1000);
+            const colors = ['#ff4d6d', '#ffffff', '#ff8fa3'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function createHeart() {
+            const container = document.getElementById('heart-container');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 400);
+    </script>
+</body>
+</html>
